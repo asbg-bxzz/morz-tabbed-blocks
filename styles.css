@@ -1,0 +1,531 @@
+/* Tabbed Blocks — 极简新 UI
+ * 外观可通过插件设置调整：下列 var(--mz-*, 默认) 由插件在容器上按需覆盖。 */
+.mz-tabs {
+  border: 1px solid var(--border, #d1d9e0);
+  border-radius: 10px;
+  background: var(--bg-secondary, #ffffff);
+  overflow: hidden;
+  margin: 6px 0;
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.mz-tabs-empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--text-faint, #8b949e);
+  font-size: 13px;
+}
+
+/* 标签条 */
+.mz-tabs-bar {
+  display: flex;
+  position: relative;
+  padding: 4px;
+  gap: 3px;
+  background: var(--mz-bar-bg, var(--bg-tertiary, #f6f8fa));
+  border-bottom: 1px solid var(--border, #e6e8ea);
+  overflow-x: auto;
+}
+
+/* 未选中标签：给底色 + 细边框，让编辑态下也能清楚看出「这是可点的标签」 */
+.mz-tabs-label {
+  position: relative;
+  z-index: 1;
+  border: 1px solid var(--border, #d1d9e0);
+  background: var(--mz-label-idle-bg, var(--bg-secondary, #eef1f4));
+  padding: 7px 14px;
+  border-radius: var(--mz-label-radius, 7px);
+  font-size: var(--mz-label-font, 13px);
+  font-weight: 500;
+  color: var(--mz-label-idle, var(--text-secondary, #656d76));
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.mz-tabs-label:hover {
+  color: var(--text-primary, #1f2328);
+  border-color: var(--mz-accent, var(--color-accent, #0969da));
+}
+.mz-tabs-label[aria-selected="true"] {
+  color: var(--mz-label-active, var(--text-primary, #1f2328));
+  background: var(--mz-label-active-bg, var(--bg-primary, #ffffff));
+  border-color: var(--mz-accent, var(--color-accent, #0969da));
+  font-weight: var(--mz-bold-active, 600);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+/* 选中标签底部强调下划线（showUnderline=false 时隐藏） */
+.mz-tabs[data-mz-underline="on"] .mz-tabs-label[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 8px; right: 8px; bottom: 1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--mz-accent, var(--color-accent, #0969da));
+}
+
+/* 内容面板 */
+.mz-tabs-panels {
+  position: relative;
+}
+.mz-tabs-panel {
+  display: none;
+  padding: var(--mz-panel-pad, 14px) calc(var(--mz-panel-pad, 14px) + 2px);
+  background: var(--bg-primary, #ffffff);
+  animation: mzTabsFade 0.2s ease;
+}
+.mz-tabs-panel.mz-tabs-active { display: block; }
+
+@keyframes mzTabsFade {
+  from { opacity: 0; transform: translateY(2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- 自管渲染的 Markdown 内容样式 ---- */
+.mz-tabs-panel > p { margin: 0 0 0.8em; line-height: 1.65; }
+.mz-tabs-panel > h1, .mz-tabs-panel > h2, .mz-tabs-panel > h3,
+.mz-tabs-panel > h4, .mz-tabs-panel > h5, .mz-tabs-panel > h6 {
+  margin: 1em 0 0.4em; font-weight: 600; line-height: 1.35;
+}
+.mz-tabs-panel > h1 { font-size: 1.5em; }
+.mz-tabs-panel > h2 { font-size: 1.3em; }
+.mz-tabs-panel > h3 { font-size: 1.15em; }
+.mz-tabs-panel > h4, .mz-tabs-panel > h5, .mz-tabs-panel > h6 { font-size: 1em; }
+
+.mz-tabs-panel > ul, .mz-tabs-panel > ol {
+  margin: 0.5em 0; padding-left: 1.5em; line-height: 1.65;
+}
+.mz-tabs-panel > ul { list-style: disc; }
+.mz-tabs-panel > ol { list-style: decimal; }
+.mz-tabs-panel > ul > li, .mz-tabs-panel > ol > li { margin: 0.15em 0; }
+
+.mz-tabs-panel > blockquote {
+  margin: 0.6em 0; padding: 0.2em 1em;
+  border-left: 3px solid var(--border, #d1d9e0);
+  color: var(--text-secondary, #656d76);
+  background: var(--bg-secondary, #f6f8fa);
+  border-radius: 0 6px 6px 0;
+}
+
+/* 注意：排除宿主 export 模式的 pre.md-fences，避免本地样式污染宿主代码块 */
+.mz-tabs-panel pre:not(.md-fences) {
+  margin: 0.6em 0; padding: 12px 14px;
+  background: var(--bg-tertiary, #f6f8fa);
+  border: 1px solid var(--border, #e6e8ea);
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.5;
+  font-size: 13px;
+}
+.mz-tabs-panel pre:not(.md-fences) code {
+  font-family: var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+  font-size: 13px;
+  white-space: pre; /* 保留原缩进换行，宿主可能自己加换行 */
+}
+
+.mz-tabs-panel :not(pre) > code {
+  background: var(--bg-secondary, #f6f8fa);
+  border: 1px solid var(--border, #e6e8ea);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: var(--font-mono, ui-monospace, Menlo, Consolas, monospace);
+  font-size: 0.9em;
+}
+
+.mz-tabs-panel > hr {
+  border: none; border-top: 1px solid var(--border, #e6e8ea);
+  margin: 1em 0;
+}
+
+.mz-tabs-panel a { color: var(--color-accent, #0969da); text-decoration: none; }
+.mz-tabs-panel a:hover { text-decoration: underline; }
+
+.mz-tabs-panel > table {
+  margin: 0.6em 0; border-collapse: collapse; width: 100%; font-size: 13px;
+}
+.mz-tabs-panel > table th, .mz-tabs-panel > table td {
+  padding: 6px 10px; border: 1px solid var(--border, #e6e8ea); text-align: left;
+}
+.mz-tabs-panel > table th { background: var(--bg-secondary, #f6f8fa); font-weight: 600; }
+
+.mz-tabs-panel img { max-width: 100%; border-radius: 6px; }
+
+/* ---- 暗色主题下的 Markdown 元素 ---- */
+[data-theme="dark"] .mz-tabs-panel pre:not(.md-fences),
+.theme-dark .mz-tabs-panel pre:not(.md-fences),
+.mz-dark .mz-tabs-panel pre:not(.md-fences) {
+  background: #16181c; border-color: #30363d;
+}
+[data-theme="dark"] .mz-tabs-panel blockquote,
+.theme-dark .mz-tabs-panel blockquote,
+.mz-dark .mz-tabs-panel blockquote {
+  background: #16181c; border-left-color: #30363d;
+}
+[data-theme="dark"] .mz-tabs-panel :not(pre) > code,
+.theme-dark .mz-tabs-panel :not(pre) > code,
+.mz-dark .mz-tabs-panel :not(pre) > code {
+  background: #16181c; border-color: #30363d;
+}
+[data-theme="dark"] .mz-tabs-panel > table th,
+.theme-dark .mz-tabs-panel > table th,
+.mz-dark .mz-tabs-panel > table th {
+  background: #16181c;
+}
+[data-theme="dark"] .mz-tabs-panel > table th,
+[data-theme="dark"] .mz-tabs-panel > table td,
+.theme-dark .mz-tabs-panel > table th, .theme-dark .mz-tabs-panel > table td,
+.mz-dark .mz-tabs-panel > table th, .mz-dark .mz-tabs-panel > table td {
+  border-color: #30363d;
+}
+[data-theme="dark"] .mz-tabs-panel hr,
+.theme-dark .mz-tabs-panel hr,
+.mz-dark .mz-tabs-panel hr {
+  border-top-color: #30363d;
+}
+
+/* 暗色主题 */
+[data-theme="dark"] .mz-tabs,
+.theme-dark .mz-tabs,
+.mz-dark .mz-tabs {
+  background: #1c1f23;
+  border-color: #30363d;
+}
+[data-theme="dark"] .mz-tabs-bar,
+.theme-dark .mz-tabs-bar,
+.mz-dark .mz-tabs-bar {
+  background: var(--mz-bar-bg, #16181c);
+  border-bottom-color: #30363d;
+}
+/* 暗色下也走同一批变量：用户设置优先，未设置时用暗色 fallback */
+[data-theme="dark"] .mz-tabs-label,
+.theme-dark .mz-tabs-label,
+.mz-dark .mz-tabs-label {
+  color: var(--mz-label-idle, #7d8590);
+  background: var(--mz-label-idle-bg, #262b31);
+  border-color: #30363d;
+}
+[data-theme="dark"] .mz-tabs-label:hover,
+.theme-dark .mz-tabs-label:hover,
+.mz-dark .mz-tabs-label:hover { color: #e6edf3; }
+[data-theme="dark"] .mz-tabs-label[aria-selected="true"],
+.theme-dark .mz-tabs-label[aria-selected="true"],
+.mz-dark .mz-tabs-label[aria-selected="true"] {
+  color: var(--mz-label-active, #e6edf3);
+  background: var(--mz-label-active-bg, #1c1f23);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+[data-theme="dark"] .mz-tabs-panel,
+.theme-dark .mz-tabs-panel,
+.mz-dark .mz-tabs-panel {
+  background: #1c1f23;
+}
+
+/* 截断警告横幅（外层围栏被内层围栏提前闭合时显示） */
+.mz-tabs-warning {
+  margin: 6px 0;
+  padding: 10px 14px;
+  border: 1px solid #d4a72c;
+  border-left: 4px solid #d4a72c;
+  border-radius: 8px;
+  background: var(--bg-secondary, #ffffff);
+  color: var(--text-normal, #57606a);
+  font-size: 13px;
+  line-height: 1.6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+/* 截断警告里的「一键修复围栏」按钮 */
+.mz-tabs-fix-btn {
+  padding: 3px 10px;
+  border: 1px solid #d4a72c;
+  border-radius: 6px;
+  background: rgba(212, 167, 44, 0.14);
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mz-tabs-fix-btn:hover { background: rgba(212, 167, 44, 0.26); }
+.mz-tabs-empty .mz-tabs-fix-btn { margin-left: 8px; }
+[data-theme="dark"] .mz-tabs-warning,
+.theme-dark .mz-tabs-warning,
+.mz-dark .mz-tabs-warning {
+  background: #1c1f23;
+  color: #e6edf3;
+}
+
+/* 内层代码块：语言徽标（仿宿主正常代码块的语言标签，右上角小字） */
+.mz-code {
+  position: relative;
+  margin: 6px 0;
+}
+.mz-code pre {
+  margin: 0;
+}
+.mz-code-lang {
+  position: absolute;
+  top: 5px;
+  right: 10px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-faint, #8b949e);
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* 行号列：CSS counter 计数每行（仿宿主正常代码块的行号） */
+.mz-code pre {
+  counter-reset: mz-line;
+  padding: 8px 12px 8px 3.5em;
+  overflow-x: auto;
+}
+.mz-code pre code {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+.mz-code-line {
+  display: block;
+  position: relative;
+  white-space: pre;
+}
+.mz-code-line::before {
+  content: counter(mz-line);
+  counter-increment: mz-line;
+  position: absolute;
+  left: -2.5em;
+  width: 2em;
+  text-align: right;
+  color: var(--text-faint, #8b949e);
+  font-size: 12px;
+  line-height: inherit;
+  user-select: none;
+}
+
+/* ---- 语法高亮 token 颜色 ---- */
+.mz-hl-comment  { color: #6a737d; font-style: italic; }
+.mz-hl-string   { color: #0a7d33; }
+.mz-hl-keyword  { color: #cf222e; font-weight: 600; }
+.mz-hl-constant  { color: #953800; }
+.mz-hl-number    { color: #953800; }
+.mz-hl-type      { color: #8250df; }
+.mz-hl-func      { color: #8250df; }
+
+/* 暗色主题高亮色 */
+[data-theme="dark"] .mz-hl-comment,
+.theme-dark .mz-hl-comment,
+.mz-dark .mz-hl-comment  { color: #8b949e; }
+[data-theme="dark"] .mz-hl-string,
+.theme-dark .mz-hl-string,
+.mz-dark .mz-hl-string   { color: #7ee787; }
+[data-theme="dark"] .mz-hl-keyword,
+.theme-dark .mz-hl-keyword,
+.mz-dark .mz-hl-keyword  { color: #ff7b72; }
+[data-theme="dark"] .mz-hl-constant,
+.theme-dark .mz-hl-constant,
+.mz-dark .mz-hl-constant  { color: #ffa657; }
+[data-theme="dark"] .mz-hl-number,
+.theme-dark .mz-hl-number,
+.mz-dark .mz-hl-number    { color: #ffa657; }
+[data-theme="dark"] .mz-hl-type,
+.theme-dark .mz-hl-type,
+.mz-dark .mz-hl-type      { color: #d2a8ff; }
+[data-theme="dark"] .mz-hl-func,
+.theme-dark .mz-hl-func,
+.mz-dark .mz-hl-func      { color: #d2a8ff; }
+
+/* ---- v5.4 显式编辑模式 + 修饰键快捷方式 ---- */
+/* 编辑模式开关：始终可见（除非设置里关闭「显示标签编辑控件」） */
+.mz-tabs-edit-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-left: auto;
+  width: calc(var(--mz-control-size, 16px) + 10px);
+  min-height: calc(var(--mz-control-size, 16px) + 4px);
+  padding: 0;
+  border: 1px solid var(--border, #d1d9e0);
+  border-radius: var(--mz-label-radius, 7px);
+  background: transparent;
+  color: var(--text-faint, #8b949e);
+  font-size: calc(var(--mz-control-size, 16px) - 2px);
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.mz-tabs-edit-toggle:hover {
+  color: var(--mz-add-color, var(--mz-accent, var(--color-accent, #0969da)));
+  border-color: var(--mz-add-color, var(--mz-accent, var(--color-accent, #0969da)));
+}
+.mz-tabs[data-mz-editing="on"] .mz-tabs-edit-toggle {
+  color: var(--mz-accent, var(--color-accent, #0969da));
+  border-color: var(--mz-accent, var(--color-accent, #0969da));
+  background: rgba(127, 127, 127, 0.12);
+}
+/* 编辑态：标签栏内描边高亮，明确提示当前可写回源码 */
+.mz-tabs[data-mz-editing="on"] .mz-tabs-bar {
+  box-shadow: inset 0 0 0 1px var(--mz-accent, var(--color-accent, #0969da));
+}
+
+/* 新增 / 删除按钮只在编辑模式显示，纯切换模式下完全不出现 */
+.mz-tabs[data-mz-editing="off"] .mz-tabs-add,
+.mz-tabs[data-mz-editing="off"] .mz-tabs-del { display: none !important; }
+.mz-tabs[data-mz-editing="on"] .mz-tabs-add { display: inline-flex; }
+.mz-tabs[data-mz-editing="on"] .mz-tabs-del { visibility: hidden; }
+@media (hover: hover) and (pointer: fine) {
+  .mz-tabs[data-mz-editing="on"] .mz-tabs-label:hover .mz-tabs-del,
+  .mz-tabs[data-mz-editing="on"] .mz-tabs-label:focus-within .mz-tabs-del { visibility: visible; }
+}
+@media (hover: none) {
+  .mz-tabs[data-mz-editing="on"] .mz-tabs-del { visibility: visible; }
+}
+
+/* ---- v5.2+ 标签栏管理：新增 / 改名 / 删除 / 拖动排序 ---- */
+.mz-tabs-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+.mz-tabs-label-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+
+/* 删除按钮：始终占位（避免悬停时标签宽度抖动），悬停/聚焦时显现；单击两次才删除（防误操作） */
+.mz-tabs-del {
+  display: inline-flex;
+  visibility: hidden;
+  align-items: center;
+  justify-content: center;
+  width: var(--mz-control-size, 16px);
+  height: var(--mz-control-size, 16px);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  flex: none;
+}
+.mz-tabs-del:hover {
+  opacity: 1;
+  background: rgba(128, 128, 128, 0.18);
+  color: var(--mz-del-color, #cf222e);
+}
+.mz-tabs-del.mz-tabs-del-armed {
+  visibility: visible;
+  opacity: 1;
+  background: rgba(207, 34, 46, 0.14);
+  color: var(--mz-del-color, #cf222e);
+}
+
+/* 新增按钮：悬停标签栏 / 焦点进入时出现在最右侧；标签很多时随栏滚动，不固定挤占 */
+.mz-tabs-add {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: calc(var(--mz-control-size, 16px) + 12px);
+  min-height: calc(var(--mz-control-size, 16px) + 4px);
+  padding: 0;
+  border: 1px dashed var(--border, #d1d9e0);
+  border-radius: var(--mz-label-radius, 7px);
+  background: transparent;
+  color: var(--text-faint, #8b949e);
+  font-size: calc(var(--mz-control-size, 16px) + 2px);
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+.mz-tabs-add:hover {
+  color: var(--mz-add-color, var(--mz-accent, var(--color-accent, #0969da)));
+  border-color: var(--mz-add-color, var(--mz-accent, var(--color-accent, #0969da)));
+}
+@media (hover: hover) and (pointer: fine) {
+  .mz-tabs[data-mz-editing="on"] .mz-tabs-label:hover .mz-tabs-del,
+  .mz-tabs[data-mz-editing="on"] .mz-tabs-label:focus-within .mz-tabs-del { visibility: visible; }
+  .mz-tabs[data-mz-editing="on"] .mz-tabs-bar:hover .mz-tabs-add,
+  .mz-tabs[data-mz-editing="on"] .mz-tabs-bar:focus-within .mz-tabs-add { display: inline-flex; }
+}
+@media (hover: none) {
+  .mz-tabs[data-mz-editing="on"] .mz-tabs-del { visibility: visible; }
+  .mz-tabs[data-mz-editing="on"] .mz-tabs-add { display: inline-flex; }
+}
+/* 设置里关闭「显示标签编辑控件」：纯查看模式，隐藏全部编辑控件（含 ✎） */
+.mz-tabs[data-mz-controls="off"] .mz-tabs-edit-toggle,
+.mz-tabs[data-mz-controls="off"] .mz-tabs-add,
+.mz-tabs[data-mz-controls="off"] .mz-tabs-del {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* 键盘焦点可见性 */
+.mz-tabs-label:focus-visible,
+.mz-tabs-edit-toggle:focus-visible,
+.mz-tabs-add:focus-visible,
+.mz-tabs-del:focus-visible {
+  outline: 2px solid var(--mz-accent, var(--color-accent, #0969da));
+  outline-offset: 1px;
+}
+
+/* 原地改名输入框 */
+.mz-tabs-rename {
+  font: inherit;
+  font-size: var(--mz-label-font, 13px);
+  padding: 0 4px;
+  border: 1px solid var(--mz-accent, var(--color-accent, #0969da));
+  border-radius: 4px;
+  background: var(--bg-primary, #ffffff);
+  color: inherit;
+  outline: none;
+  min-width: 48px;
+  max-width: 240px;
+}
+
+/* 拖动排序：原标签变淡 + 跟随指针的虚影 + 2px 插入位置标记 */
+.mz-tabs.mz-tabs-reordering,
+.mz-tabs.mz-tabs-reordering .mz-tabs-label {
+  cursor: grabbing;
+}
+.mz-tabs-label.mz-tabs-dragging {
+  opacity: 0.4;
+}
+.mz-tabs-ghost {
+  position: fixed !important;
+  z-index: 99999;
+  pointer-events: none;
+  opacity: 0.85;
+  margin: 0 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+.mz-tabs-drop-mark {
+  flex: 0 0 2px;
+  align-self: stretch;
+  margin: 2px 0;
+  border-radius: 2px;
+  background: var(--mz-accent, var(--color-accent, #0969da));
+}
+
+/* 空标签内容占位 */
+.mz-tabs-panel-empty {
+  padding: 4px 0;
+  color: var(--text-faint, #8b949e);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 尊重用户的减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .mz-tabs-panel { animation: none; }
+  .mz-tabs-label,
+  .mz-tabs-add { transition: none; }
+}
