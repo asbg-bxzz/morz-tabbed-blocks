@@ -1,0 +1,23 @@
+{
+  "id": "morz.tabbed-blocks",
+  "name": "Tabbed Blocks",
+  "nameI18n": {
+    "zh": "标签代码块"
+  },
+  "version": "0.1.0",
+  "description": "Switchable content tabs written as @tab declarations inside a ````tab ```` (4-backtick) code block; add, rename, delete and drag-reorder tabs from the tab bar",
+  "descriptionI18n": {
+    "zh": "在 ````tab ````（4 反引号）代码块内用 @tab 声明创建可切换的内容标签页；支持从标签栏新增、改名、删除和拖动排序"
+  },
+  "category": "editing",
+  "icon": "icon.svg",
+  "author": "lazyloong (Morz native port)",
+  "sdk": 1,
+  "minAppVersion": "0.4.0",
+  "styles": "styles.css",
+  "permissions": [
+    "workspace",
+    "editor:insert",
+    "settings"
+  ]
+}
