@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Tabbed Blocks">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f2937"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="url(#bg)"/>
+  <!-- 标签栏：三个标签，第一个选中 -->
+  <path d="M18 28h34a6 6 0 0 1 6 6v16H18a6 6 0 0 1-6-6v-10a6 6 0 0 1 6-6z"
+        fill="url(#accent)" opacity="0.95"/>
+  <rect x="64" y="28" width="24" height="22" rx="5" fill="#374151"/>
+  <rect x="94" y="28" width="16" height="22" rx="5" fill="#374151"/>
+  <!-- 面板 -->
+  <rect x="12" y="50" width="104" height="66" rx="8" fill="#1f2937" stroke="#4b5563" stroke-width="2"/>
+  <path d="M12 58a8 8 0 0 1 8-8h88a8 8 0 0 1 8 8v2H12z" fill="url(#accent)"/>
+  <!-- 代码尖括号 -->
+  <path d="M46 74l-12 11 12 11M82 74l12 11-12 11" fill="none" stroke="#e5e7eb"
+        stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M70 69l-12 32" fill="none" stroke="#93c5fd" stroke-width="5" stroke-linecap="round"/>
+</svg>
